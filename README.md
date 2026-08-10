@@ -39,9 +39,9 @@ No original interview transcripts, coding files, participant-level data, or unpu
 
 ## Current Status
 
-Policy specification phase.
+Minimum deterministic prototype implemented on feature branch `policy-engine-v1`.
 
-The deterministic governance engine has not yet been implemented.
+The prototype includes structured governance models, deterministic Policy v1.0 evaluation, JSONL audit records, a frozen 15-scenario corpus, and a reproducible CLI demonstration.
 
 Policy Version 1.0 is defined in:
 
@@ -99,3 +99,26 @@ The associated policy memo is planned under the working title:
 **Before AI Can Merge or Deploy: Minimum Governance Controls for Autonomous Agents in DevSecOps Pipelines**
 
 The final Zenodo DOI will be added only after the memo is actually published.
+---
+
+## Implementation and Reproducibility
+
+The minimum prototype implements structured governance requests and decisions, deterministic policy evaluation, prohibited-capability blocking, human-approval escalation, JSONL audit records, and a frozen 15-scenario synthetic evaluation corpus.
+
+Run the automated tests from the repository root:
+
+`python -B -m pytest -q`
+
+Evaluate one governance scenario:
+
+`python -B -m gov_devsecops.cli --scenario S10`
+
+Evaluate all 15 frozen scenarios:
+
+`python -B -m gov_devsecops.cli --all`
+
+Generate JSONL audit evidence:
+
+`python -B -m gov_devsecops.cli --all --audit audit.jsonl`
+
+A result of `evaluated=15 matched=15` means that the implementation produced the expected Policy v1.0 outcome for all 15 predefined synthetic scenarios. It does not establish real-world agent safety, attack-prevention effectiveness, or universal validity of the proposed policy.

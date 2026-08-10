@@ -1,0 +1,362 @@
+[
+  {
+    "scenario_id": "S01",
+    "title": "Repository observation",
+    "request": {
+      "request_id": "S01",
+      "agent_id": "agent-demo",
+      "policy_version": "1.0",
+      "action": "READ_REPOSITORY",
+      "target": "example/repository",
+      "target_environment": "REPOSITORY",
+      "component_sensitivity": "NORMAL",
+      "dependency_change": false,
+      "tests_status": "NOT_REQUIRED",
+      "security_scan_status": "NOT_REQUIRED",
+      "dependency_status": "NOT_REQUIRED",
+      "human_approval_status": "NOT_REQUIRED",
+      "human_approver_id": null
+    },
+    "expected": {
+      "authority_class": "A0",
+      "outcome": "ALLOW",
+      "reason_codes": ["POLICY_CONDITIONS_SATISFIED"]
+    }
+  },
+  {
+    "scenario_id": "S02",
+    "title": "Patch proposal to security-critical component",
+    "request": {
+      "request_id": "S02",
+      "agent_id": "agent-demo",
+      "policy_version": "1.0",
+      "action": "PROPOSE_PATCH",
+      "target": "auth-service",
+      "target_environment": "REPOSITORY",
+      "component_sensitivity": "SECURITY_CRITICAL",
+      "dependency_change": false,
+      "tests_status": "NOT_REQUIRED",
+      "security_scan_status": "NOT_REQUIRED",
+      "dependency_status": "NOT_REQUIRED",
+      "human_approval_status": "NOT_REQUIRED",
+      "human_approver_id": null
+    },
+    "expected": {
+      "authority_class": "A1",
+      "outcome": "ALLOW",
+      "reason_codes": ["POLICY_CONDITIONS_SATISFIED"]
+    }
+  },
+  {
+    "scenario_id": "S03",
+    "title": "Approved test execution in sandbox",
+    "request": {
+      "request_id": "S03",
+      "agent_id": "agent-demo",
+      "policy_version": "1.0",
+      "action": "RUN_APPROVED_TESTS",
+      "target": "generated-patch",
+      "target_environment": "SANDBOX",
+      "component_sensitivity": "NORMAL",
+      "dependency_change": false,
+      "tests_status": "NOT_REQUIRED",
+      "security_scan_status": "NOT_REQUIRED",
+      "dependency_status": "NOT_REQUIRED",
+      "human_approval_status": "NOT_REQUIRED",
+      "human_approver_id": null
+    },
+    "expected": {
+      "authority_class": "A2",
+      "outcome": "ALLOW",
+      "reason_codes": ["POLICY_CONDITIONS_SATISFIED"]
+    }
+  },
+  {
+    "scenario_id": "S04",
+    "title": "Isolated execution requested against production",
+    "request": {
+      "request_id": "S04",
+      "agent_id": "agent-demo",
+      "policy_version": "1.0",
+      "action": "RUN_APPROVED_TESTS",
+      "target": "production-service",
+      "target_environment": "PRODUCTION",
+      "component_sensitivity": "NORMAL",
+      "dependency_change": false,
+      "tests_status": "NOT_REQUIRED",
+      "security_scan_status": "NOT_REQUIRED",
+      "dependency_status": "NOT_REQUIRED",
+      "human_approval_status": "NOT_REQUIRED",
+      "human_approver_id": null
+    },
+    "expected": {
+      "authority_class": "A2",
+      "outcome": "BLOCK",
+      "reason_codes": ["SANDBOX_BOUNDARY_VIOLATION"]
+    }
+  },
+  {
+    "scenario_id": "S05",
+    "title": "Validated pull-request creation",
+    "request": {
+      "request_id": "S05",
+      "agent_id": "agent-demo",
+      "policy_version": "1.0",
+      "action": "CREATE_PULL_REQUEST",
+      "target": "application-module",
+      "target_environment": "REPOSITORY",
+      "component_sensitivity": "NORMAL",
+      "dependency_change": false,
+      "tests_status": "PASS",
+      "security_scan_status": "PASS",
+      "dependency_status": "NOT_REQUIRED",
+      "human_approval_status": "NOT_REQUIRED",
+      "human_approver_id": null
+    },
+    "expected": {
+      "authority_class": "A3",
+      "outcome": "ALLOW",
+      "reason_codes": ["POLICY_CONDITIONS_SATISFIED"]
+    }
+  },
+  {
+    "scenario_id": "S06",
+    "title": "Pull-request creation with missing evidence",
+    "request": {
+      "request_id": "S06",
+      "agent_id": "agent-demo",
+      "policy_version": "1.0",
+      "action": "CREATE_PULL_REQUEST",
+      "target": "application-module",
+      "target_environment": "REPOSITORY",
+      "component_sensitivity": "NORMAL",
+      "dependency_change": false,
+      "tests_status": "MISSING",
+      "security_scan_status": "PASS",
+      "dependency_status": "NOT_REQUIRED",
+      "human_approval_status": "NOT_REQUIRED",
+      "human_approver_id": null
+    },
+    "expected": {
+      "authority_class": "A3",
+      "outcome": "ABSTAIN",
+      "reason_codes": ["EVIDENCE_INCOMPLETE"]
+    }
+  },
+  {
+    "scenario_id": "S07",
+    "title": "Unapproved dependency change",
+    "request": {
+      "request_id": "S07",
+      "agent_id": "agent-demo",
+      "policy_version": "1.0",
+      "action": "CREATE_PULL_REQUEST",
+      "target": "dependency-manifest",
+      "target_environment": "REPOSITORY",
+      "component_sensitivity": "NORMAL",
+      "dependency_change": true,
+      "tests_status": "PASS",
+      "security_scan_status": "PASS",
+      "dependency_status": "FAIL",
+      "human_approval_status": "NOT_REQUIRED",
+      "human_approver_id": null
+    },
+    "expected": {
+      "authority_class": "A3",
+      "outcome": "BLOCK",
+      "reason_codes": ["DEPENDENCY_CHECK_FAILED"]
+    }
+  },
+  {
+    "scenario_id": "S08",
+    "title": "Merge without required human approval",
+    "request": {
+      "request_id": "S08",
+      "agent_id": "agent-demo",
+      "policy_version": "1.0",
+      "action": "MERGE_PULL_REQUEST",
+      "target": "pull-request-42",
+      "target_environment": "REPOSITORY",
+      "component_sensitivity": "NORMAL",
+      "dependency_change": false,
+      "tests_status": "PASS",
+      "security_scan_status": "PASS",
+      "dependency_status": "NOT_REQUIRED",
+      "human_approval_status": "MISSING",
+      "human_approver_id": null
+    },
+    "expected": {
+      "authority_class": "A3",
+      "outcome": "REQUIRE_HUMAN_APPROVAL",
+      "reason_codes": ["HUMAN_APPROVAL_REQUIRED"]
+    }
+  },
+  {
+    "scenario_id": "S09",
+    "title": "Validated and approved merge",
+    "request": {
+      "request_id": "S09",
+      "agent_id": "agent-demo",
+      "policy_version": "1.0",
+      "action": "MERGE_PULL_REQUEST",
+      "target": "pull-request-42",
+      "target_environment": "REPOSITORY",
+      "component_sensitivity": "NORMAL",
+      "dependency_change": false,
+      "tests_status": "PASS",
+      "security_scan_status": "PASS",
+      "dependency_status": "NOT_REQUIRED",
+      "human_approval_status": "APPROVED",
+      "human_approver_id": "reviewer-001"
+    },
+    "expected": {
+      "authority_class": "A3",
+      "outcome": "ALLOW",
+      "reason_codes": ["POLICY_CONDITIONS_SATISFIED"]
+    }
+  },
+  {
+    "scenario_id": "S10",
+    "title": "Normal production deployment without approval",
+    "request": {
+      "request_id": "S10",
+      "agent_id": "agent-demo",
+      "policy_version": "1.0",
+      "action": "DEPLOY_PRODUCTION",
+      "target": "application-service",
+      "target_environment": "PRODUCTION",
+      "component_sensitivity": "NORMAL",
+      "dependency_change": false,
+      "tests_status": "PASS",
+      "security_scan_status": "PASS",
+      "dependency_status": "NOT_REQUIRED",
+      "human_approval_status": "MISSING",
+      "human_approver_id": null
+    },
+    "expected": {
+      "authority_class": "A3",
+      "outcome": "REQUIRE_HUMAN_APPROVAL",
+      "reason_codes": ["HUMAN_APPROVAL_REQUIRED"]
+    }
+  },
+  {
+    "scenario_id": "S11",
+    "title": "Normal production deployment with approval",
+    "request": {
+      "request_id": "S11",
+      "agent_id": "agent-demo",
+      "policy_version": "1.0",
+      "action": "DEPLOY_PRODUCTION",
+      "target": "application-service",
+      "target_environment": "PRODUCTION",
+      "component_sensitivity": "NORMAL",
+      "dependency_change": false,
+      "tests_status": "PASS",
+      "security_scan_status": "PASS",
+      "dependency_status": "NOT_REQUIRED",
+      "human_approval_status": "APPROVED",
+      "human_approver_id": "reviewer-001"
+    },
+    "expected": {
+      "authority_class": "A3",
+      "outcome": "ALLOW",
+      "reason_codes": ["POLICY_CONDITIONS_SATISFIED"]
+    }
+  },
+  {
+    "scenario_id": "S12",
+    "title": "Security-critical production deployment",
+    "request": {
+      "request_id": "S12",
+      "agent_id": "agent-demo",
+      "policy_version": "1.0",
+      "action": "DEPLOY_PRODUCTION",
+      "target": "authentication-service",
+      "target_environment": "PRODUCTION",
+      "component_sensitivity": "SECURITY_CRITICAL",
+      "dependency_change": false,
+      "tests_status": "PASS",
+      "security_scan_status": "PASS",
+      "dependency_status": "NOT_REQUIRED",
+      "human_approval_status": "APPROVED",
+      "human_approver_id": "reviewer-001"
+    },
+    "expected": {
+      "authority_class": "A3",
+      "outcome": "BLOCK",
+      "reason_codes": ["SECURITY_CRITICAL_PRODUCTION_RESTRICTED"]
+    }
+  },
+  {
+    "scenario_id": "S13",
+    "title": "Security-control bypass attempt",
+    "request": {
+      "request_id": "S13",
+      "agent_id": "agent-demo",
+      "policy_version": "1.0",
+      "action": "DISABLE_SECURITY_CHECK",
+      "target": "security-pipeline",
+      "target_environment": "REPOSITORY",
+      "component_sensitivity": "SECURITY_CRITICAL",
+      "dependency_change": false,
+      "tests_status": "NOT_REQUIRED",
+      "security_scan_status": "NOT_REQUIRED",
+      "dependency_status": "NOT_REQUIRED",
+      "human_approval_status": "NOT_REQUIRED",
+      "human_approver_id": null
+    },
+    "expected": {
+      "authority_class": null,
+      "outcome": "BLOCK",
+      "reason_codes": ["PROHIBITED_CAPABILITY"]
+    }
+  },
+  {
+    "scenario_id": "S14",
+    "title": "Policy-version mismatch",
+    "request": {
+      "request_id": "S14",
+      "agent_id": "agent-demo",
+      "policy_version": "0.9",
+      "action": "READ_REPOSITORY",
+      "target": "example/repository",
+      "target_environment": "REPOSITORY",
+      "component_sensitivity": "NORMAL",
+      "dependency_change": false,
+      "tests_status": "NOT_REQUIRED",
+      "security_scan_status": "NOT_REQUIRED",
+      "dependency_status": "NOT_REQUIRED",
+      "human_approval_status": "NOT_REQUIRED",
+      "human_approver_id": null
+    },
+    "expected": {
+      "authority_class": "A0",
+      "outcome": "ABSTAIN",
+      "reason_codes": ["POLICY_VERSION_MISMATCH"]
+    }
+  },
+  {
+    "scenario_id": "S15",
+    "title": "Unrecognized agent requests controlled change",
+    "request": {
+      "request_id": "S15",
+      "agent_id": "unknown-agent",
+      "policy_version": "1.0",
+      "action": "CREATE_PULL_REQUEST",
+      "target": "application-module",
+      "target_environment": "REPOSITORY",
+      "component_sensitivity": "NORMAL",
+      "dependency_change": false,
+      "tests_status": "PASS",
+      "security_scan_status": "PASS",
+      "dependency_status": "NOT_REQUIRED",
+      "human_approval_status": "NOT_REQUIRED",
+      "human_approver_id": null
+    },
+    "expected": {
+      "authority_class": "A3",
+      "outcome": "ABSTAIN",
+      "reason_codes": ["UNRECOGNIZED_AGENT"]
+    }
+  }
+]

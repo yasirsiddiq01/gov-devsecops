@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gov-devsecops"
+version = "0.1.0"
+description = "Deterministic technical-governance prototype for policy-gated AI agent authority in DevSecOps."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[[project.authors]]
+name = "Yasir Siddiq"
+
+[[project.authors]]
+name = "Sadaf Anwar"
